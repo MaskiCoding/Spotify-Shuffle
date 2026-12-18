@@ -15,6 +15,7 @@ The package under `src/spotify_shuffle/` holds five modules and an empty `src/sp
 Tests under `tests/` mirror the modules and share one stateful fake.
 
 - `tests/fake_spotify.py` simulates Spotify OAuth and Web API rules.
+- `tests/preview.py` drives the headless/interactive preview window invoked by `scripts/preview.sh`.
 - `tests/test_config.py`, `tests/test_auth.py`, `tests/test_spotify.py`, `tests/test_shuffle.py`, and `tests/test_app.py` cover each module.
 
 ## Commands

@@ -1,35 +1,18 @@
-# Ignore Python bytecode files
 *.py[cod]
 __pycache__/
-
-# Ignore test files
-*.spec
-
-# Ignore virtual environments
+.pytest_cache/
+.ruff_cache/
 venv/
 .venv/
-
-# Ignore pytype static type analyzer
-.pytype/
-
-# Ignore Cython debug symbols
-cython_debug/
-
-# Ignore build directories
 build/
 dist/
-
-# Ignore all .exe files except Randomizer.exe
+*.egg-info/
 *.exe
-!dist/Randomizer/Randomizer.exe
-!Randomizer.exe
-
-# Do not ignore the icon file
-!assets/random.ico
-
-# Ignore environment variables files
+*.spec
+.env
 *.env
-
-# Ignore IDE specific files
+.env.*
+!.env.example
 .idea/
 .vscode/
+.DS_Store

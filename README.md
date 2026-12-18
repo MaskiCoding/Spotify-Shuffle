@@ -1,103 +1,65 @@
-# Spotify Shuffle
+<p align="center">
+  <img src="assets/readme/icon.svg" width="128" height="128" alt="Spotify Shuffle icon">
+</p>
 
-## Overview
+<h1 align="center">Spotify Shuffle</h1>
 
-Spotify Shuffle is a Python application that allows you to easily shuffle your Spotify playlists, enhancing your listening experience.
+<p align="center">True random order for Spotify playlists of any size.</p>
 
-## Prerequisites
+<p align="center">
+  <a href="https://github.com/MaskiCoding/Spotify-Shuffle/actions/workflows/ci.yml"><img src="https://github.com/MaskiCoding/Spotify-Shuffle/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
+</p>
 
-Before you begin, ensure you have the following:
+Spotify Shuffle signs into your Spotify account with PKCE, lists every playlist you can edit, and rewrites the full playlist in a uniform random order.
 
-- **Python 3.12.6** or higher
-- **Spotify Developer Account**
+<table>
+  <tr>
+    <td width="33%"><b>PKCE sign-in</b><br>Uses Authorization Code with PKCE over <code>127.0.0.1</code> and no client secret.</td>
+    <td width="33%"><b>Any playlist size</b><br>Reads every page from <code>/items</code> and writes in 100-item batches.</td>
+    <td width="33%"><b>Keeps every item</b><br>Reorders in place when local files or unavailable items are present so nothing is dropped.</td>
+  </tr>
+  <tr>
+    <td><b>Safe recovery</b><br>Saves the original order before writing so the Restore bar can bring it back on failure.</td>
+    <td><b>Rate-limit aware</b><br>Waits on burst 429 responses and stops at once on <code>QUOTA_EXCEEDED</code>.</td>
+    <td><b>Responsive UI</b><br>Runs API calls on one worker thread and loads cover art asynchronously.</td>
+  </tr>
+</table>
 
-## Setup
+## Quick start
 
-Follow these steps to set up the project:
+You need Python 3.12 or newer with `tkinter` and a Spotify Developer account. On Spotify's Personal tier, the app owner must have Spotify Premium, and any other account (up to 5) must be added by email under User Management in the Spotify Developer Dashboard.
 
-### Step 1: Clone the Repository
+1. Open the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard/) and create an app.
+2. Add `http://127.0.0.1:8888/callback` as a Redirect URI. Spotify rejects `localhost`.
+3. Copy the Client ID. You do not need a client secret.
+4. Clone the repository, install it, and create `.env`.
 
-```bash
-git clone git@github.com:MaskiCoding/Spotify-Shuffle.git
-cd Spotify-Shuffle
+```sh
+git clone https://github.com/MaskiCoding/Spotify-Shuffle.git && cd Spotify-Shuffle
+sh scripts/setup.sh
+cp .env.example .env
 ```
 
-### Step 2: Create a Virtual Environment
+Set `SPOTIFY_CLIENT_ID` in `.env`. `SPOTIFY_REDIRECT_URI` is optional and defaults to `http://127.0.0.1:8888/callback`.
 
-Create and activate a virtual environment:
-
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows, use `venv\Scripts\activate`
+```sh
+.venv/bin/spotify-shuffle
 ```
 
-### Step 3: Install Dependencies
+## Use
 
-Install the required dependencies:
+The window opens immediately and starts sign-in. On first run, your browser opens Spotify's consent page and redirects back to `127.0.0.1`. Your token cache is stored outside the repository with `0o600` permissions. When a refresh token expires after 6 months, the next launch starts sign-in again automatically.
 
-```bash
-pip install -r requirements.txt
-```
+Every owned and collaborative playlist appears in a scrollable grid with its cover, name, and item count. Click a tile to shuffle it. The status bar shows write progress as `n of m`, rate-limit waits, and any upstream Spotify error. If a shuffle stops partway on a quota or server error, the original order remains saved and a Restore bar appears at the top of the window.
 
-### Step 4: Set Up the `.env` File
+## Develop
 
-Fill the `.env` file located the root directory of the project and replace the following environment variables:
+Five flat modules live under `src/spotify_shuffle/`. `config.py` loads `.env` and validates redirect URIs. `auth.py` handles PKCE sign-in and `token.json`. `spotify.py` routes all Spotify Web API calls through `_request`. `shuffle.py` builds Fisher-Yates permutations and writes orders through `write_order`. `app.py` owns the `tkinter` window, the worker queue, and `main()`.
 
-```plaintext
-CLIENT_ID="your_client_id_here"
-CLIENT_SECRET="your_client_secret_here"
-REDIRECT_URI="http://localhost:8888/callback"
-```
+Keep Python files free of comments (`scripts/check-comments.sh` enforces this). Send every Spotify Web API call through `_request` in `spotify.py`, and post every UI update through the worker queue in `app.py`. Keep one test file per module under `tests/`. Run `sh scripts/check.sh` for all checks, and run `sh scripts/preview.sh [out.png]` to open the window against `tests/fake_spotify.py` without a Spotify account. See [AGENTS.md](AGENTS.md) for the full guide.
 
-### Step 5: Obtain Spotify API Credentials
+## Licence
 
-1. Go to the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard/).
-2. Log in with your Spotify account.
-3. Click on "Create an App".
-4. Fill in the required details and click "Create".
-5. After creating the app, note your `CLIENT_ID` and `CLIENT_SECRET`.
-6. Set the `REDIRECT_URI` to `http://localhost:8888/callback` in the app settings.
-
-### Step 6: Run the Program
-
-To start the application, navigate to the folder containing the Python files and run the main script:
-
-```bash
-cd src 
-python main.py
-```
-
-## Creating an Executable File
-
-To create an executable file from the Python script follow these steps:
-
-1. **Install PyInstaller**:
-    ```bash
-    pip install pyinstaller
-    ```
-
-2. **Create the executable**:
-    ```bash
-    pyinstaller --onefile --noconsole src/main.py
-    ```
-
-3. **Find the executable**: The executable file will be located in the `dist` directory.
-
-This will generate an executable file in the `dist` directory, which you can distribute and run on other machines without requiring a Python interpreter.
-
-## Usage
-
-After running the program, follow the prompts to shuffle your playlists. Enjoy discovering your music in a new way!
-
-## Troubleshooting
-
-If you encounter any issues:
-
-- Ensure that your environment variables are correctly set.
-- Check your internet connection.
-- Refer to the [Spotify API documentation](https://developer.spotify.com/documentation/web-api/) for additional guidance.
-
-## Contributing
-
-Contributions are welcome! Feel free to open an issue or submit a pull request.
-
+[MIT](LICENSE)
